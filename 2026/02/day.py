@@ -33,5 +33,14 @@ for test, expected in ('roygbv', 11), ('vbgyor', 30), ('vvvvvv', 35):
     assert travel(test) == expected, (test, travel(test))
 
 
+def rearranged_travel(string):
+    rearranged = sorted(string, key=((PATH[0] + PATH[-1:0:-1]).index))
+    return travel(rearranged)
 
-print('*** part 2:', ...)
+
+
+print('*** part 2:', rearranged_travel(data))
+
+
+for test, expected in ('rybryb', 32), ('vrvbvg', 33), ('groovyyoyo', 55), ('roygbvroygbvroygbv', 103):
+    assert rearranged_travel(test) == expected
