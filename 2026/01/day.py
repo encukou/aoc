@@ -2,17 +2,11 @@ import sys
 import collections
 import math
 
-data = sys.stdin.read().splitlines()
+data = [int(n) for n in sys.stdin.read().splitlines()]
+print(data)
 
-numbers = [int(n) for n in data]
-print(numbers)
+counter = collections.Counter(data)
 
-c = collections.Counter(numbers)
+print('*** part 1:', math.prod(num for num, count in counter.most_common(3)))
 
-
-print('*** part 1:', math.prod(k for k, v in c.most_common(3)))
-
-
-
-
-print('*** part 2:', math.prod(k for k, v in c.most_common()[-3:]))
+print('*** part 2:', math.prod(num for num, count in counter.most_common()[-3:]))
