@@ -38,7 +38,21 @@ for n_presses in range(3):
 
 print('*** part 1:', sum(states))
 
+frontier = {0}
+reachable = set()
+while frontier:
+    state = frontier.pop()
+    if state in reachable:
+        continue
+    for button in buttons:
+            new_state = button(state)
+            print(f'{state!r} {button} -> {new_state!r}')
+            if new_state < 1_0000:
+                frontier.add(new_state)
+    reachable.add(state)
+    print(len(reachable))
 
 
 
-print('*** part 2:', ...)
+
+print('*** part 2:', sum(reachable))
