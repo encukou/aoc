@@ -17,59 +17,12 @@ def print_board(board):
             print(G.get(ch, ch), end='')
         print()
 
-def bottom(tile):
-    match tile:
-        case '#': return '#'
-        case '.': return '.'
-        case '7': return '+'
-        case 'F': return '+'
-        case 'L': return '#'
-        case 'J': return '#'
-        case '-': return '#'
-        case '|': return '+'
-        case _:
-            raise ValueError(tile)
+def edge(tile, connecting_tiles):
+    if tile == '.': return '.'
+    if tile in connecting_tiles: return '+'
+    return '#'
 
-def left(tile):
-    match tile:
-        case '#': return '#'
-        case '.': return '.'
-        case 'F': return '#'
-        case '7': return '+'
-        case 'J': return '+'
-        case 'L': return '#'
-        case '|': return '#'
-        case '-': return '+'
-        case _:
-            raise ValueError(tile)
-
-def top(tile):
-    match tile:
-        case '#': return '#'
-        case '.': return '.'
-        case 'F': return '#'
-        case '7': return '#'
-        case 'J': return '+'
-        case 'L': return '+'
-        case '-': return '#'
-        case '|': return '+'
-        case _:
-            raise ValueError(tile)
-
-def right(tile):
-    match tile:
-        case '#': return '#'
-        case '.': return '.'
-        case 'F': return '+'
-        case 'L': return '+'
-        case '7': return '#'
-        case 'J': return '#'
-        case '-': return '+'
-        case '|': return '#'
-        case _:
-            raise ValueError(tile)
-
-def solve(lines):
+def solve(lines, part=1):
     board = {}
     for r, line in enumerate(lines):
         for c, char in enumerate(line):
@@ -87,7 +40,12 @@ def solve(lines):
         print_board(board)
         for (r, c), element in board.items():
             if element == '.':
-                edges = bottom(get(r-1, c)) + left(get(r, c+1)) + top(get(r+1, c)) + right(get(r, c-1))
+                edges = ''.join((
+                    edge(get(r-1, c), '7F|'),
+                    edge(get(r, c+1), '7J-'),
+                    edge(get(r+1, c), 'JL|'),
+                    edge(get(r, c-1), 'FL-'),
+                ))
                 if edges.count('.') > 2:
                     continue
                 if edges.count('.') == 2 and '+' in edges and '#' in edges:
@@ -96,6 +54,12 @@ def solve(lines):
                     edges = edges.replace('.', '#')
                 if edges.count('#') == 2:
                     edges = edges.replace('.', '+')
+                if edges.count('.'):
+                    raise ValueError(edges)
+                if edges.count('#') != 2:
+                    raise ValueError(edges)
+                if edges.count('+') != 2:
+                    raise ValueError(edges)
                 match edges:
                     case '#++#': set(r, c, 'F')
                     case '##++': set(r, c, '7')
@@ -105,13 +69,13 @@ def solve(lines):
                     case '+#+#': set(r, c, '|')
                     case _:
                         raise ValueError(edges)
-                print(r, c, get(r, c))
+                #print(r, c, get(r, c))
     TIMES = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13, '.': 0, '#': 0}
     time = 0
     for (r, c), element in board.items():
         elem_time = (1 + r + (c * 1000)) * TIMES[element]
         time += elem_time
-        if r < 50 and c < 50:
+        if r < 3 and c < 3:
             print(r, c, element, elem_time, '->', time)
     return time
 
@@ -138,6 +102,18 @@ L...#...-.
 """.strip().splitlines()) == 1853455
 
 
+print('*** part 2:', ...) #solve(data, part=2))
+exit()
 
-
-print('*** part 2:', ...)
+assert solve("""
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+""".strip().splitlines(), part=2) == 2663193
